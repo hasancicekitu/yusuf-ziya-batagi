@@ -6,14 +6,15 @@ function identity({issuer,subject}){
  return [issuer,subject]
 }
 export async function findPlayer(db,verified){
- return db.prepare(`SELECT a.id, p.display_name, p.avatar_key, r.elo, r.peak_elo,
-  r.rated_matches, s.wins, s.losses, s.draws
-  FROM account_identities i JOIN accounts a ON i.account_id=a.id
+ return db.prepare(playerQuery+` JOIN account_identities i ON i.account_id=a.id WHERE i.issuer=? AND i.subject=?`).bind(...identity(verified)).first()
+}
+const playerQuery=`SELECT a.id, p.display_name, p.avatar_key, r.elo, r.peak_elo,
+  r.rated_matches, s.wins, s.losses, s.draws, s.win_streak, s.best_win_streak,
+  s.bids, s.bids_won, s.cuts, s.cuts_won, s.nil_calls, s.nil_won
+  FROM accounts a
   JOIN player_profiles p ON p.account_id=a.id
   JOIN player_ratings r ON r.account_id=a.id
-  JOIN player_stats s ON s.account_id=a.id
-  WHERE i.issuer=? AND i.subject=?`).bind(...identity(verified)).first()
-}
+  JOIN player_stats s ON s.account_id=a.id`
 export async function registerPlayer(db,verified,chosenName){
  const existing=await findPlayer(db,verified)
  if(existing)return existing

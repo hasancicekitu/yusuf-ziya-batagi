@@ -59,6 +59,7 @@ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM player_handles').get().n,1)
 console.log('Player schema and verified identity mapping OK')
 
 // Exercise the built worker with an ephemeral fixture key, never a real user's data.
+db.exec(fs.readFileSync('drizzle/0003_player_sessions.sql','utf8'))
 const worker=(await import('../dist/server/index.js')).default
 const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify'])
 const key={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'fixture',use:'sig'}
@@ -87,6 +88,23 @@ assert.equal(created.player.display_name,'Hasan')
 assert(!('id' in created.player))
 assert.deepEqual(await (await api(token)).json(),created)
 assert.equal((await api(await proof({sub:'other'}),'hasan')).status,409)
+const login=await api(token)
+const setCookie=login.headers.get('set-cookie')
+assert.match(setCookie,/Secure; HttpOnly; SameSite=Lax; Max-Age=2592000/)
+const cookie=setCookie.split(';')[0]
+function session(cookie,logout=false){
+ return worker.fetch(new Request('https://test/api/player',{method:logout?'POST':'GET',
+ headers:{cookie,origin:'https://test','content-type':'application/json'},
+ body:logout?JSON.stringify({action:'logout'}):undefined}),{DB}).then(r=>r.json())
+}
+assert.deepEqual(await session(cookie),created)
+assert.equal((await session('')).player,null)
+assert.equal((await session(cookie,true)).player,null)
+assert.equal((await session(cookie)).player,null)
+const fresh=(await api(token)).headers.get('set-cookie').split(';')[0]
+assert.notEqual(cookie,fresh)
+db.exec('UPDATE player_sessions SET expires_ms=0')
+assert.equal((await session(fresh)).player,null)
 globalThis.fetch=realFetch
 db.close()
 console.log('Google credential fixture OK')

@@ -6,15 +6,27 @@ const googleBox=document.getElementById('google-button')
 let googleLoaded=false, pendingProof='', profileRun=0
 profilePanel.onclose=()=>{profileRun++;pendingProof='';signup.reset()}
 function openAccount(){
+ profileRun++
  profilePanel.showModal()
  accountStatus.textContent=''
  signup.hidden=true
  document.getElementById('as-guest').hidden=!!currentPlayer
  googleBox.hidden=!!currentPlayer
  document.getElementById('profile-info').hidden=!currentPlayer
+ document.getElementById('login-note').hidden=!!currentPlayer
  if(currentPlayer){
   document.getElementById('my-name').textContent=currentPlayer.display_name
-  document.getElementById('my-rating').textContent=currentPlayer.elo+' ELO · '+currentPlayer.rated_matches+' puanlı maç'
+  const p=currentPlayer
+  document.getElementById('monogram').textContent=p.display_name[0].toLocaleUpperCase('tr')
+  document.getElementById('my-rating').textContent=p.elo+' ELO'
+  const ratio=(wins,total)=>total?'%'+Math.round(wins*100/total):'—'
+  const total=p.wins+p.draws+p.losses
+  document.getElementById('results').innerHTML=[[p.wins,'Galibiyet'],[p.draws,'Beraberlik'],[p.losses,'Mağlubiyet']].map(([n,label])=>'<span><b>'+n+'</b>'+label+'</span>').join('')
+  document.getElementById('career').innerHTML=[
+   ['Puanlı maç',p.rated_matches],['En yüksek ELO',p.peak_elo],['Galibiyet oranı',ratio(p.wins,total)],
+   ['En uzun galibiyet serisi',p.best_win_streak],['İhale başarı oranı',ratio(p.bids_won,p.bids)],
+   ['El Çiz başarı oranı',ratio(p.cuts_won,p.cuts)],['El Almaz başarı oranı',ratio(p.nil_won,p.nil_calls)]
+  ].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('')
   return
  }
  if(googleLoaded)return
@@ -65,6 +77,12 @@ async function loadAccount(credential,name){
   profilePanel.close()
   document.getElementById('account-button').textContent='Profilim'
   message('Hoş geldin, '+currentPlayer.display_name)
+  try{
+   const check=await fetch('/api/player',{cache:'no-store',signal:AbortSignal.timeout(6000)})
+   const saved=check.ok&&(await check.json()).player
+   if(currentPlayer===data.player&&saved?.display_name!==currentPlayer.display_name)
+    message('Profilin kaydedildi ancak bu cihazda oturum kalıcı olmayabilir.')
+  }catch{message('Oturumun kalıcılığı kontrol edilemedi.')}
  }catch{
   if(run===profileRun){
    googleBox.hidden=!signup.hidden
@@ -73,9 +91,41 @@ async function loadAccount(credential,name){
  }finally{if(run===profileRun)signup.querySelector('button').disabled=false}
 }
 signup.onsubmit=e=>{e.preventDefault();if(pendingProof)loadAccount(pendingProof,signup.elements.handle.value)}
-function signOutPlayer(){
- currentPlayer=null
- window.google?.accounts?.id?.disableAutoSelect()
- profilePanel.close()
- document.getElementById('account-button').textContent='Giriş yap'
+async function signOutPlayer(){
+ const button=document.getElementById('logout')
+ button.disabled=true
+ try{
+  const res=await fetch('/api/player',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action:'logout'}),signal:AbortSignal.timeout(10000)})
+  if(!res.ok)throw Error()
+  currentPlayer=null
+  window.google?.accounts?.id?.disableAutoSelect()
+  profilePanel.close()
+  updateAccountButton()
+ }catch{accountStatus.textContent='Çıkış yapılamadı. Bağlantını kontrol edip tekrar dene.'}
+ finally{button.disabled=false}
 }
+function updateAccountButton(){
+ const button=document.getElementById('account-button')
+ if(button)button.textContent=currentPlayer?'Profilim':'Giriş yap'
+}
+async function restoreAccount(){
+ if(profilePanel.open)return
+ const run=++profileRun
+ try{
+  const res=await fetch('/api/player',{cache:'no-store',signal:AbortSignal.timeout(8000)})
+  if(!res.ok)throw Error()
+  const {player}=await res.json()
+  if(run!==profileRun||profilePanel.open)return
+  currentPlayer=player
+  updateAccountButton()
+  const nick=document.getElementById('nick')
+  if(nick){
+   if(player)nick.value=player.display_name
+   else if(nick.readOnly)nick.value=remember('nick')
+   nick.readOnly=!!player
+  }
+ }catch{if(run===profileRun)message('Oturum kontrol edilemedi. Bağlantını kontrol et.')}
+}
+window.addEventListener('pageshow',restoreAccount)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='home')restoreAccount()})

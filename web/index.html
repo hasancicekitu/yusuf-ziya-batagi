@@ -46,10 +46,27 @@ header button:last-child{justify-self:end}
 #account-panel .hint{font-size:14px}
 #google-button:not([hidden]){display:flex;justify-content:center}
 #choose-handle input{width:100%;margin-top:8px}
+#account-panel{width:min(92vw,394px);max-height:90dvh}
+#account-title{margin:0 0 18px;font-size:26px}
+.profile-card{display:flex;align-items:center;gap:14px;border:1px solid #ffda8955;background:linear-gradient(115deg,#216859,#103c36);padding:15px;border-radius:16px;text-align:left}
+#monogram{display:grid;place-items:center;flex:none;background:#ffe3a9;color:#113e39;width:52px;height:52px;border-radius:50%;font:bold 28px Georgia}
+#my-name{font-size:19px;overflow-wrap:anywhere}
+#results{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;font-size:12px}
+#results b{display:block;font-size:21px}
+#results span+span{border-left:1px solid #fff2}
+#career{display:grid;grid-template-columns:1fr auto;text-align:left;font-size:14px}
+#career>*{border-top:1px solid #fff2;padding:7px 0;margin:0}
+#career dd{text-align:right;color:#ffda89;font-weight:bold}
 </style><link rel="stylesheet" href="emotes.css?v=5"><main id="app"></main>
 <dialog id="account-panel" aria-labelledby="account-title">
 <h2 id="account-title">Oyuncu profili</h2>
-<div id="profile-info" hidden><b id="my-name"></b><p id="my-rating"></p><p>Puanlı maçlar henüz başlamadı.</p><button onclick="signOutPlayer()">Çıkış yap</button></div>
+<div id="profile-info" hidden>
+<div class="profile-card"><span id="monogram"></span><div><strong id="my-name"></strong><br><b id="my-rating"></b></div></div>
+<div id="results"></div>
+<dl id="career"></dl>
+<p class="hint" id="rating-note">Puanlı maçlar henüz başlamadı. Maçlar şimdilik istatistiklere yansımıyor.</p>
+<button id="logout" onclick="signOutPlayer()">Çıkış yap</button>
+</div>
 <div id="google-button"></div>
 <p role="status" id="account-status"></p>
 <form hidden id="choose-handle">
@@ -57,7 +74,7 @@ header button:last-child{justify-self:end}
 <p class="hint">1–14 harf, rakam, alt çizgi veya kısa çizgi kullan. Boşluk bırakma.</p>
 <button class="gold">Profil oluştur</button>
 </form>
-<p class="hint">Profilin Google hesabına bağlanır. Sayfayı yenilediğinde tekrar giriş yapman gerekir.</p>
+<p class="hint" id="login-note">Bu cihazda 30 gün boyunca oturumun açık kalır. Paylaşılan cihazlarda oynadıktan sonra çıkış yap.</p>
 <button id="as-guest" onclick="this.closest('dialog').close();openGuest()">Misafir olarak devam et</button>
 <button onclick="this.closest('dialog').close()">Kapat</button>
 </dialog>
@@ -84,4 +101,4 @@ header button:last-child{justify-self:end}
 </dialog>
 <dialog id="confirm-bid" aria-labelledby="bid-question"><h2 id="bid-question"></h2><p></p><button autofocus onclick="this.closest('dialog').close()">Vazgeç</button><button class="gold">Onayla</button></dialog>
 <dialog id="rules"><h2>Masa kuralları</h2><p>Karşındaki oyuncu eşin. Herkesin kartı kapalı. Her oyuncuya as, papaz, kız veya valeden en az bir tane dağıtılır. İhale, kart sırası ve her dağıtımda ilk söz hakkı saat yönünün tersine ilerler. Sıra senden sağındaki rakibe, sonra eşine, solundaki rakibe ve tekrar sana geçer. Normal teklifler 5 ile 10 arasındadır. En yüksek teklif El Çiz’dir. Pas veren geri dönemez. Herkes pas geçerse ilk söz hakkı olan oyuncu zorunlu olarak 4 alır ve kozu seçer.</p><p>İhaleci kozu seçer ve başlar. Çıkılan renge uy. O renk yoksa koz at. Her iki durumda da oynayacağın renkte masadaki en yüksek kartı geçebiliyorsan geçmek zorundasın. Geçemiyorsan o renkten istediğini at. Kozun da yoksa serbestsin. En yüksek koz, koz yoksa çıkılan rengin en yüksek kartı kazanır. Kazanan sonraki eli açar. Koz kırılmadan kozla başlanmaz, yalnız koz kaldıysa serbesttir. İhaleci ilk çıkışta koz A, K, Q, J’yi birlikte oynayıp dört el alabilir. Diğerleri her birine sırayla kart verir.</p><p>İhaleci hedefini tutturursa ihale × 10, bir fazla alırsa ayrıca 1 puan kazanır. Eksik veya en az iki fazla alırsa ihale × 10 rakibe gider. İhaleci dışındaki oyuncuların her eli bir puandır. Batan oyuncunun aldığı eller iki takıma da 0 puan getirir. İhale sınırına ulaşan veya el almaz beyanını bozan oyuncu da batar. Bir oyuncu aynı dağıtımda birden fazla nedenle batsa bile rakibe yalnızca bir kez ihale × 10 yazılır. Farklı oyuncuların cezaları ayrı ayrı toplanır. Bu üç kişiden ihale kadar veya daha fazla el alan her oyuncunun rakibine ayrıca ihale × 10 yazılır. Bu kural ihalecinin eşi için de geçerlidir.</p><p>El almaz diyen sıfırda kalırsa takımına, el alırsa rakibe ihale × 10 yazılır. Beyansız sıfır da rakibe aynı puanı verir. Her oyuncu ayrı hesaplanır.</p><p>El Çiz onaylanınca ihale hemen kapanır ve teklifi veren oyuncu kozu seçer. El almaz, ihale bitip koz seçildikten sonra sorulur. El Çiz diyen tek başına 11, 12 veya 13 el alırsa takımı maçı kazanır, aksi hâlde kaybeder. Normal bitişte toplam puanı yüksek takım kazanır.</p><button onclick="rules.close()">Kapat</button></dialog>
-<script src="motion.js?v=19"></script><script src="visitor.js?v=19"></script><script src="emotes.js?v=15"></script><audio id="menu-music" loop></audio><script src="menu.js?v=2"></script><script src="game.js?v=33"></script><script src="online.js?v=33"></script><script src="profile.js?v=1"></script></html>
+<script src="motion.js?v=19"></script><script src="visitor.js?v=19"></script><script src="emotes.js?v=15"></script><audio id="menu-music" loop></audio><script src="menu.js?v=2"></script><script src="game.js?v=33"></script><script src="online.js?v=33"></script><script src="profile.js?v=2"></script></html>
