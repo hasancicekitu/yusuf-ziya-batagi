@@ -76,12 +76,25 @@ function collect(solo=true){
 }
 
 // A single audio buffer avoids timer jitter between consecutive card flicks.
-let dealSound=true, soundContext, playingDeal
-try{dealSound=localStorage.getItem('yz-deal-sound')!=='off'}catch{}
-function setDealSound(enabled){
- dealSound=enabled
- try{localStorage.setItem('yz-deal-sound',enabled?'on':'off')}catch{}
+let cardSounds=true, soundContext, playingDeal
+try{
+ const saved=localStorage.getItem('yz-card-sounds')
+ cardSounds=saved===null
+  ? ['yz-deal-sound','yz-throw-sound'].every(k=>localStorage.getItem(k)!=='off')
+  : saved==='on'
+}catch{}
+function toggleCardSounds(button){
+ setCardSounds(!cardSounds)
+ button.setAttribute('aria-pressed',String(cardSounds))
+ button.textContent=cardSounds?'Kart sesleri · Açık':'Kart sesleri · Kapalı'
+}
+function setCardSounds(enabled){
+ cardSounds=enabled
+ try{localStorage.setItem('yz-card-sounds',enabled?'on':'off')}catch{}
  if(!enabled)stopDealSound()
+}
+function soundButton(){
+ return '<button type="button" aria-label="Kart sesleri" aria-pressed="'+cardSounds+'" onclick="toggleCardSounds(this)">Kart sesleri · '+(cardSounds?'Açık':'Kapalı')+'</button>'
 }
 function stopDealSound(){
  if(playingDeal){
@@ -119,7 +132,7 @@ function paperTrack(ctx,first,animated,single=false){
 }
 function playDealSound(first,animated){
  stopDealSound()
- if(!dealSound||typeof window==='undefined')return
+ if(!cardSounds||typeof window==='undefined')return
  try{
   const Audio=window.AudioContext||window.webkitAudioContext
   if(!Audio)return
@@ -134,14 +147,9 @@ function playDealSound(first,animated){
  }catch{stopDealSound()}
 }
 
-let throwSound=true, flicks=[], flickIndex=0
-try{throwSound=localStorage.getItem('yz-throw-sound')!=='off'}catch{}
-function setThrowSound(on){
- throwSound=on
- try{localStorage.setItem('yz-throw-sound',on?'on':'off')}catch{}
-}
+let flicks=[], flickIndex=0
 function prepareThrows(){
- if(!throwSound||typeof window==='undefined')return
+ if(!cardSounds||typeof window==='undefined')return
  try{
   const Audio=window.AudioContext||window.webkitAudioContext
   if(!Audio)return
@@ -151,7 +159,7 @@ function prepareThrows(){
  }catch{}
 }
 function playThrowSound(seat){
- if(!throwSound||!flicks.length)return
+ if(!cardSounds||!flicks.length)return
  try{
   const src=soundContext.createBufferSource()
   src.buffer=flicks[seat]

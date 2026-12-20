@@ -26,6 +26,8 @@ async function call(i,action,value,g={},bad=false){
  }
  return data
 }
+for(const n of [1,2,4,6,8,10,12,14,15,51,'7',null])await call(0,'create',n,{},true)
+for(const n of [3,5,7,9,11,13])assert.equal((await call(0,'create',n)).total,n)
 let g=await call(0,'create',7)
 code=g.code
 await call(0,'start',0,g,true)

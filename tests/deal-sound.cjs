@@ -26,8 +26,8 @@ function test(){
  global.window={AudioContext}
  playDealSound(0,true);assert.equal(starts,1)
  stopDealSound();assert.equal(stops,1)
- setDealSound(false);playDealSound(0,true);assert.equal(starts,1)
- setDealSound(true);playDealSound(1,false);assert.equal(starts,2)
- setDealSound(false);assert.equal(stops,2)
+ setCardSounds(false);playDealSound(0,true);assert.equal(starts,1)
+ setCardSounds(true);playDealSound(1,false);assert.equal(starts,2)
+ setCardSounds(false);assert.equal(stops,2)
  console.log('deal sound OK')
 }

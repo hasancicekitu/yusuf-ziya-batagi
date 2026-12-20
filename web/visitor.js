@@ -94,7 +94,7 @@ function doorTrack(ctx){
  return b
 }
 function doorSound(){
- if(!dealSound&&!throwSound)return
+ if(!cardSounds)return
  try{
   const Audio=window.AudioContext||window.webkitAudioContext
   const ctx=soundContext ||= new Audio()

@@ -129,7 +129,7 @@ async function api(req,db){
  const now=Date.now()
  valid(typeof key==='string'&&/^[a-f0-9]{64}$/.test(key),'Oturum geçersiz.')
  if(a==='create'){
-  valid(Number.isInteger(v)&&v>=7&&v<=51&&v%2===1)
+  valid([3,5,7,9,11,13].includes(v),'El sayısı 3, 5, 7, 9, 11 veya 13 olmalı.')
   const g={code:roomCode(),phase:'lobby',host:0,keys:seats.map(()=>null),N:seats.map(()=>null),total:v,round:0,score:[0,0],seq:0}
   join(g,key,name,0)
   await db.batch([db.prepare('DELETE FROM rooms WHERE updated < ?').bind(now-86400000),
