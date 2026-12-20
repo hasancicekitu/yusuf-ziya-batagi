@@ -1,0 +1,68 @@
+import {DatabaseSync} from 'node:sqlite'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import worker from '../dist/server/index.js'
+const clientSource=['game','online'].map(x=>fs.readFileSync('web/'+x+'.js','utf8')).join('\n')
+const draw=new Function('app','motionOn','playDealSound',clientSource+';return g=>{drawRoom(g,null);return {html:app.innerHTML,P,N,H}}')({},()=>false,()=>{})
+const db=new DatabaseSync(':memory:')
+db.exec(fs.readFileSync('drizzle/0000_rooms.sql','utf8'))
+const DB={prepare(sql){return {bind(...args){const q=db.prepare(sql);return {first:()=>q.get(...args),run:()=>({meta:q.run(...args)})}}}},batch:qs=>qs.map(q=>q.run())}
+let now=Date.now(),code
+Date.now=()=>now
+async function call(i,action,value,g={},bad=false){
+ const opts={name:'Oyuncu '+i,code,key:String(i).repeat(64),action,value,seq:g.seq,round:g.round}
+ const res=await worker.fetch(new Request('https://test/api/table',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(opts)}),{DB})
+ const data=await res.json()
+ if(bad){assert.equal(res.status,400);return}
+ assert.equal(res.status,200,JSON.stringify(data))
+ assert(!('H' in data||'keys' in data))
+ assert.equal(data.me,i)
+ const rendered=draw(data)
+ if(data.phase!=='lobby'){
+ assert.equal(rendered.N[2],data.N[(i+2)%4])
+ assert.equal(rendered.P,(data.P+4-i)%4)
+ assert.deepEqual(rendered.H,[data.hand,[],[],[]])
+ assert.equal((rendered.html.match(/sendRoom\('play'/g)||[]).length,data.legal.length)
+ }
+ return data
+}
+let g=await call(0,'create',7)
+code=g.code
+await call(0,'start',0,g,true)
+for(let i=1;i<4;i++)g=await call(i,'join')
+await call(4,'join',0,g,true)
+g=await call(0,'start',0,g)
+for(let j=1;j<=7;j++){
+ let hands=await Promise.all([0,1,2,3].map(i=>call(i,'poll')))
+ assert.equal(new Set(hands.flatMap(h=>h.hand)).size,52)
+ assert.equal(g.P,(9-j)%4)
+ if(j===1){
+ for(let k=0;k<6;k++){now+=2300;g=await call(1,'chat',2,g)}
+ assert(g.pause>now)
+ await call(0,'bid',5,g,true)
+ now+=7600
+ }
+ let first=g.P
+ for(let k=0;k<4;k++)g=await call(g.P,'bid',j%2||k?0:5,g)
+ assert.equal(g.B,j%2?4:5)
+ assert.equal(g.P,first)
+ g=await call(first,'trump',j%4,g)
+ await call(first,'declare','Almaz',g,true)
+ await Promise.all([0,1,2,3].map(i=>call(i,'declare',i===1&&first!==1?'Almaz':'',g)))
+ g=await call(first,'poll')
+ if(g.phase==='four')g=await call(first,'four',1,g)
+ await call((g.P+1)%4,'play',5,g,true)
+ await call(g.P,'play',52,g,true)
+ for(let k=0;g.phase!=='result'&&k<70;k++){
+ if(g.phase==='won'){now+=2200;g=await call(1,'poll');continue}
+ g=await call(g.P,'poll')
+ assert(g.legal.length>0)
+ g=await call(g.P,'play',g.legal[0],g)
+ }
+ assert.equal(g.phase,'result');assert.equal(g.W.reduce((a,b)=>a+b),13)
+ if(j<7)for(let i=0;i<4;i++)g=await call(i,'ready',0,g)
+}
+assert(g.win!=null)
+console.log('Full match passed',g.score)
+for(let i=0;i<4;i++)g=await call(i,'ready',0,g)
+assert.equal(g.round,1);assert.deepEqual(g.score,[0,0])

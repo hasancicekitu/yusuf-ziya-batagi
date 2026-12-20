@@ -1,0 +1,19 @@
+const game=require('fs').readFileSync(__dirname+'/../web/game.js','utf8')
+new Function('app','eq',game+';('+tests.toString()+')()')({},require('assert').deepStrictEqual)
+function tests(){
+ for(let d=0;d<3;d++){
+ start(7,d);eq(N[3],opponents[d]);eq(N.map((_,i)=>level(i)),[1,d,1,d])
+ }
+ score=[100,0];round=7;eq(pressure(3)>.9,true);eq(pressure(2)<-.9,true)
+ T=1;P=3;historyPlays=[{p:1,c:5},{p:0,c:11},{p:3,c:10},{p:2,c:3}]
+ let info=readPlays(3);eq(info.cap[2][0],10);eq(info.leads[0],1)
+ last=2;eq(likelihood([[],[12],[],[]],info)>likelihood([[],[25],[],[]],info),true)
+ // Lead a low spade to give the bidder a seventh trick, or cash the club ace.
+ score=[0,0];round=1;W=[2,1,6,2];B=5;D=['','','',''];broken=true;quad=0;table=[]
+ historyPlays=Array(44).fill(null)
+ let hands=[[4,27],[5,28],[9,1],[3,38]]
+ // Cashing the ace lets the bidder discard the dangerous spade.
+ // Verify the overtrick outcome is rewarded independently of any name.
+ eq(rollout(hands,3,3)>rollout(hands,3,38),true)
+ console.log('strategy ok')
+}

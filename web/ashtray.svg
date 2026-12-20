@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">
+<defs>
+ <linearGradient id="glass" x2=".8" y2="1">
+  <stop stop-color="#e1e6d5"/><stop offset=".25" stop-color="#75908b"/><stop offset=".49" stop-color="#344c4c"/><stop offset=".75" stop-color="#8ba49e"/><stop offset="1" stop-color="#344744"/>
+ </linearGradient>
+ <radialGradient id="well"><stop stop-color="#344440"/><stop offset=".85" stop-color="#203531"/><stop offset="1" stop-color="#122421"/></radialGradient>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffce0"/><stop offset=".6" stop-color="#e9dfc9"/><stop offset="1" stop-color="#958e7d"/></linearGradient>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#e3ede8" stop-opacity="0"/><stop offset="1" stop-color="#e3ede8" stop-opacity=".67"/></linearGradient>
+ <style>
+ .wisp{transform-origin:52px 97px;animation:drift 5s ease-in-out infinite alternate}
+ .fine{animation-delay:-3s;animation-duration:3.8s}
+ @keyframes drift{from{transform:skewX(-6deg) scaleY(.86);opacity:.5}to{transform:skewX(7deg) scaleY(1);opacity:.92}}
+ @media(prefers-reduced-motion:reduce){.wisp{animation:none}}
+ </style>
+</defs>
+<ellipse cx="49" cy="104" rx="40" ry="32" fill="#041c19" opacity=".52"/>
+<ellipse cx="48" cy="100" rx="39" ry="32" fill="#29433f" stroke="#142f2c" stroke-width="2"/>
+<ellipse cx="48" cy="97" rx="39" ry="31" fill="url(#glass)"/>
+<ellipse cx="48" cy="97" rx="30" ry="23" fill="url(#well)" stroke="#b0c1b6" stroke-width="1.5"/>
+<path d="M12 91Q17 72 41 69M57 125Q78 121 83 105" fill="none" stroke="#f1f6df" stroke-width="2.4" opacity=".68"/>
+<path d="M17 80l8 6m49 24 7 5M26 114l-6 6" stroke="#29403b" stroke-width="6"/>
+<path d="M30 101l7-4 7 5-4 4-9-2m16 4 6-2 6 2-4 3z" fill="#85877d" opacity=".65"/>
+<path d="M52 99L95 74" stroke="#101e19" stroke-width="10" opacity=".6"/>
+<g transform="translate(52 96) rotate(-30)">
+ <rect x="0" y="-4.5" width="50" height="9" rx="1.4" fill="url(#paper)"/>
+ <path d="M35-4.5H50V4.5H35Z" fill="#c88f50"/><path d="M35 3H50" stroke="#93643e" stroke-width="2"/>
+ <path d="M33-4V4" stroke="#ac906a" stroke-width="1.8"/>
+ <path d="M0-4H7L6 4H0Z" fill="#69665c"/><path d="M0-4L4-2 2 1 4 4H0Z" fill="#c7bfb1"/>
+ <path d="M6-4L5 0 7 3" stroke="#ff7942" stroke-width="3" fill="none"/>
+</g>
+<g fill="none" stroke="url(#mist)" stroke-linecap="round">
+ <path class="wisp" d="M55 92C39 74 72 67 53 46S34 23 48 6" stroke-width="3.4"/>
+ <path class="wisp fine" d="M54 91C47 77 64 74 62 58S39 37 63 14" stroke-width="2"/>
+</g>
+</svg>
