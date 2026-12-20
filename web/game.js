@@ -26,8 +26,17 @@ function syncMenuMusic(onHome){
 }
 function leaveMatch(){
  const online=typeof room!=='undefined'&&room
- const warning=online?'Masadan ayrılmak istiyor musun? Masama dön ile geri gelebilirsin. Sıra sana gelirse diğer oyuncular seni bekler.':'Oyunu terk etmek istiyor musun? Bu maçtaki ilerlemen silinecek.'
- if(!confirm(warning))return
+ const dialog=document.getElementById('confirm-exit')
+ if(dialog.open)return
+ dialog.querySelector('p').textContent=online?'Masama dön ile tekrar katılabilirsin. Sıra sana gelirse masa seni bekler.':'Bu maçtaki ilerlemen silinecek.'
+ dialog.showModal()
+}
+function confirmExit(){
+ const dialog=document.getElementById('confirm-exit')
+ if(!dialog.open)return
+ dialog.close()
+ const online=typeof room!=='undefined'&&room
+ if(typeof deferredTurn!=='undefined')deferredTurn=null
  clearTimeout(timer)
  if(typeof stopDealSound==='function')stopDealSound()
  if(typeof clearReaction==='function')clearReaction()
