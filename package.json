@@ -1,1 +1,1 @@
-{"private":true,"type":"module","scripts":{"dev":"node build.mjs && node local.mjs","build":"node build.mjs","test":"node build.mjs && node tests/online.mjs && node tests/visitor.cjs && node tests/strategy.cjs && node tests/throw-sound.cjs && node tests/deal-sound.cjs"}}
+{"private":true,"type":"module","scripts":{"dev":"node build.mjs && node local.mjs","build":"node build.mjs","test":"node build.mjs && node tests/players.mjs && node tests/online.mjs && node tests/visitor.cjs && node tests/strategy.cjs && node tests/throw-sound.cjs && node tests/deal-sound.cjs"}}

@@ -5,7 +5,7 @@ import worker from '../dist/server/index.js'
 const clientSource=['game','online'].map(x=>fs.readFileSync('web/'+x+'.js','utf8')).join('\n')
 const draw=new Function('app','motionOn','playDealSound',clientSource+';return g=>{drawRoom(g,null);return {html:app.innerHTML,P,N,H}}')({},()=>false,()=>{})
 const db=new DatabaseSync(':memory:')
-db.exec(fs.readFileSync('drizzle/0000_rooms.sql','utf8'))
+for(const file of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+file,'utf8'))
 const DB={prepare(sql){return {bind(...args){const q=db.prepare(sql);return {first:()=>q.get(...args),run:()=>({meta:q.run(...args)})}}}},batch:qs=>qs.map(q=>q.run())}
 let now=Date.now(),code
 Date.now=()=>now

@@ -3,7 +3,7 @@ import {DatabaseSync} from 'node:sqlite'
 import fs from 'node:fs'
 import worker from './dist/server/index.js'
 const db=new DatabaseSync(':memory:')
-db.exec(fs.readFileSync('drizzle/0000_rooms.sql','utf8'))
+for(const file of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+file,'utf8'))
 const DB={prepare(sql){return {bind(...args){const q=db.prepare(sql);return {first:()=>q.get(...args),run:()=>({meta:q.run(...args)})}}}},batch:qs=>qs.map(q=>q.run())}
 const port=Number(process.env.PORT||process.argv[process.argv.indexOf('--port')+1])||4173
 http.createServer(async(req,res)=>{
