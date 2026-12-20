@@ -36,6 +36,7 @@ await call(4,'join',0,g,true)
 g=await call(0,'start',0,g)
 for(let j=1;j<=7;j++){
  let hands=await Promise.all([0,1,2,3].map(i=>call(i,'poll')))
+ assert.ok(hands.every(h=>h.hand.length===13 && h.hand.some(c=>c%13>=9)))
  assert.equal(new Set(hands.flatMap(h=>h.hand)).size,52)
  assert.equal(g.P,(9-j)%4)
  if(j===1){

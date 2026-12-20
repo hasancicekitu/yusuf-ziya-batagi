@@ -1,6 +1,11 @@
 const game=require('fs').readFileSync(__dirname+'/../web/game.js','utf8')
 new Function('app','eq',game+';('+tests.toString()+')()')({},require('assert').deepStrictEqual)
 function tests(){
+ for(let trial=0;trial<10000;trial++){
+  const hands=dealHands()
+  eq(hands.every(h=>h.length===13 && h.some(c=>c%13>=9)),true)
+  eq(new Set(hands.flat()).size,52)
+ }
  for(let d=0;d<3;d++){
  start(7,d);eq(N,['Sen',['Ozan','Tuna','Talha'][d],'Ece',['Efe Diker','Mehmet Kulaç','Efdal Karaca'][d]]);eq(N.map((_,i)=>level(i)),[1,d,1,d])
  }

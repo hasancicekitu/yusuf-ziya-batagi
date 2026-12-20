@@ -10,12 +10,10 @@ function roomCode(){
  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
  return Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>chars[v%32]).join('')
 }
+// SHARED DEAL
 function deal(g){
- const deck=Array.from({length:52},(_,i)=>i)
- const rolls=crypto.getRandomValues(new Uint32Array(52))
- for(let i=51;i;i--){const j=rolls[i]%(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
  Object.assign(g,{phase:'bid',first:(4-g.round%4)%4,round:g.round+1,
- H:seats.map(i=>deck.slice(13*i,13*i+13).sort((a,b)=>a-b)),out:[],D:[null,null,null,null],
+ H:dealHands(),out:[],D:[null,null,null,null],
  W:[0,0,0,0],B:0,last:-1,T:-1,quad:0,broken:false,table:[],ready:[],bids:[],messages:[],pause:0})
  g.P=g.first
 }

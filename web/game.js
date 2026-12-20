@@ -77,12 +77,25 @@ function toggleAnimation(button){
 function home(){mode='home';show('<div class="fan">'+card(23)+card(12)+card(50)+'</div><small>EŞLİ • İHALELİ</small><h1>Yusuf Ziya<br><b>Batağı</b></h1><p>'+btn('Arkadaşlarla oyna','desk()',true)+'</p><small>TEK OYUNCU</small><section><label for="difficulty">Rakip seviyesi</label><br><select id="difficulty">'+opponents.map((name,i)=>'<option value="'+i+'" '+(difficulty===i?'selected':'')+'>'+levels[i]+' · '+name+'</option>').join('')+'</select><p>Kaç el oynayalım?</p><select aria-label="El sayısı" id="count">'+handOptions()+'</select>'+btn('Maça başla →','start(+document.getElementById(\'count\').value,+document.getElementById(\'difficulty\').value)',true)+'</section>',true)}
 function start(n,d=1){if(!handCounts.includes(n))return;if(typeof chatRun!=='undefined')chatRun=0;if(typeof prepareThrows==='function')prepareThrows();difficulty=d;N.splice(0,4,...soloNames(d));total=n;round=0;score=[0,0];deal()}
 const nextSeat=i=>(i+3)%4, firstSeat=index=>(4-index%4)%4
+// Reject the entire deal before exposing cards or advancing the round.
+function dealHands(){
+ const deck=Array.from({length:52},(_,i)=>i)
+ const rolls=new Uint32Array(52)
+ while(true){
+  crypto.getRandomValues(rolls)
+  for(let i=51;i;i--){
+   const j=Math.floor(rolls[i]/4294967296*(i+1))
+   ;[deck[i],deck[j]]=[deck[j],deck[i]]
+  }
+  const hands=[0,1,2,3].map(i=>deck.slice(13*i,13*i+13))
+  if(hands.every(hand=>hand.some(c=>r(c)>=9)))
+   return hands.map(hand=>hand.sort((a,b)=>a-b))
+ }
+}
 function deal(){
 if(typeof clearReaction==="function"){clearReaction();botCount=0;lastReaction=0}
 historyPlays=[]
-let deck=Array.from({length:52},(_,i)=>i)
-for(let i=51;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
-H=N.map((_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>a-b))
+H=dealHands()
 W=N.map(()=>0);D=N.map(()=>'');out=N.map(()=>false);P=firstSeat(round++);T=-1;B=0;last=-1;table=[];quad=0;broken=false;mode='bid';tip='';if(typeof beginDeal==='function')beginDeal();else auction()}
 // Only public plays and the acting seat's hand are used to sample hidden cards.
 let historyPlays=[]
