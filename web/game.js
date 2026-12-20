@@ -46,7 +46,7 @@ function confirmExit(){
 function show(html,onHome=false){
  syncMenuMusic(onHome)
  const playing=!onHome&&mode!=='home'&&mode!=='lobby'
- const left=playing?btn('Oyunu terk et','leaveMatch()'):'<span></span>'
+ const left=playing?btn('Oyunu terk et','leaveMatch()'):onHome?'<button aria-haspopup="dialog" onclick="openGuest()">Misafir</button>':'<span></span>'
  const right=onHome?'<button aria-haspopup="dialog" onclick="openSettings()">⚙ Ayarlar</button>':btn('Kurallar','rules.showModal()')
  app.innerHTML='<header>'+left+'<span>♠　Yusuf Ziya Batağı</span>'+right+'</header>'+html
  if(typeof mountChat==='function')mountChat()

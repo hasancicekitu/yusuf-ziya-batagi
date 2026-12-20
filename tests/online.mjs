@@ -84,3 +84,33 @@ g=await call(0,'trump',1,g)
 assert.equal(g.D[0],'Çiz')
 for(const seat of [1,2,3])g=await call(seat,'declare','',g)
 assert(['four','play'].includes(g.phase))
+
+// Guest names stay local, including when switching back to the room form.
+const storage=new Map()
+const local={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
+const input={setCustomValidity(s){this.error=s},reportValidity(){}}
+const dialog={showModal(){this.open=true},close(){this.open=false}}
+const elements={'guest-profile':dialog,'guest-name':input,nick:{},'join-code':{}}
+const page={getElementById:id=>elements[id]}
+const guest=new Function('app','localStorage','document',clientSource+
+ ';message=()=>{};return {openGuest,saveGuest,desk}')({},local,page)
+guest.openGuest()
+assert.equal(dialog.open,true)
+input.value='Hasan!'
+guest.saveGuest()
+assert(input.error)
+assert.equal(storage.size,0)
+input.oninput()
+input.value=' Çiçek_7 '
+guest.saveGuest()
+assert.equal(dialog.open,false)
+guest.desk()
+assert.equal(elements.nick.value,'Çiçek_7')
+guest.openGuest()
+assert.equal(input.value,'Çiçek_7')
+input.value=''
+guest.saveGuest()
+guest.desk()
+assert.equal(elements.nick.value,'')
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM accounts').get().n,0)
+console.log('Guest profile OK')

@@ -11,6 +11,29 @@ function message(text){
  el.textContent=text
  clearTimeout(el.hide);el.hide=setTimeout(()=>el.textContent='',3600)
 }
+function openGuest(){
+ const input=document.getElementById('guest-name')
+ input.value=remember('nick')
+ input.setCustomValidity('')
+ input.oninput=()=>input.setCustomValidity('')
+ document.getElementById('guest-profile').showModal()
+}
+function saveGuest(){
+ const input=document.getElementById('guest-name')
+ const name=input.value.trim().normalize('NFC')
+ if(name&&!/^[\p{L}\p{N} _-]{1,14}$/u.test(name)){
+  input.setCustomValidity('Harf, rakam, boşluk, kısa çizgi veya alt çizgi kullan.')
+  input.reportValidity()
+  return
+ }
+ if(remember('nick',name)!==name){
+  input.setCustomValidity('Tarayıcı depolamaya izin vermedi. Adını odaya girerken yazabilirsin.')
+  input.reportValidity()
+  return
+ }
+ document.getElementById('guest-profile').close()
+ message(name?'Misafir adın kaydedildi.':'Kayıtlı adın silindi.')
+}
 function desk(){
  const prev=remember('lastroom')
  show('<h2>Arkadaşlarla oyna</h2><p>Dört oyuncu · İki takım<br><span class="hint">1 ve 3 eş, 2 ve 4 eş. Her oyuncu kendi cihazından katılır.</span></p><section><label>Oyuncu adı<br><input id="nick" maxlength="14" placeholder="Adın" autocomplete="nickname"></label><hr><label>El sayısı <select id="rounds">'+handOptions()+'</select></label><br>'+btn('Oda kur',"enterRoom('create')",true)+'<hr><label>Oda kodu<br><input id="join-code" maxlength="8" placeholder="8 karakter" autocapitalize="characters"></label><br><label>Koltuk <select id="chair"><option value="">İlk boş koltuk</option><option value="0">1 · A takımı</option><option value="1">2 · B takımı</option><option value="2">3 · A takımı</option><option value="3">4 · B takımı</option></select></label><br>'+btn('Katıl',"enterRoom('join')")+'</section>'+(prev?btn('Masama dön',"enterRoom('poll')",true):'')+btn('Geri','home()'))
@@ -34,7 +57,7 @@ async function enterRoom(action){
  prepareThrows()
  try{
   const g=await requestRoom({action,name,code,key,seat:seat===''?null:+seat,value:+document.getElementById('rounds').value})
-  remember('key-'+g.code,key);remember('lastroom',g.code);remember('nick',g.N[g.me])
+  remember('key-'+g.code,key);remember('lastroom',g.code);if(action!=='poll')remember('nick',g.N[g.me])
   if(id!==session||!document.getElementById('nick'))return
   roomKey=key;collectingSeq=-1
   updateRoom(g)
