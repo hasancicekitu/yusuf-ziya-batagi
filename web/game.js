@@ -1,9 +1,11 @@
-const N=['Sen','Bora','Ece','Can'],S='♠♥♣♦',R='2 3 4 5 6 7 8 9 10 J Q K A'.split(' '),s=c=>Math.floor(c/13),r=c=>c%13
+const partners=['Ozan','Tuna','Talha']
+const opponents=['Efe Diker','Mehmet Kulaç','Efdal Karaca'],levels=['Kolay','Orta','Zor']
+function soloNames(d){return ['Sen',partners[d],'Ece',opponents[d]]}
+const N=soloNames(1),S='♠♥♣♦',R='2 3 4 5 6 7 8 9 10 J Q K A'.split(' '),s=c=>Math.floor(c/13),r=c=>c%13
 let total,round,score,H,W,D,T,B,P,out,table,broken,mode,quad,tip,last,timer
 const btn=(label,action,g=false)=>'<button class="'+(g?'gold':'')+'" onclick="'+action+'">'+label+'</button>'
 function card(c,play=false){return '<button class="card '+(s(c)%2?'red':'')+'" '+(play?'onclick="put('+c+')"':mode==='play'&&H[0].includes(c)?'disabled':'tabindex="-1"')+'>'+R[r(c)]+'<i>'+S[s(c)]+'</i></button>'}
 function show(html){app.innerHTML='<header>♠　Yusuf Ziya Batağı '+btn('Kurallar','rules.showModal()')+'</header>'+html;if(typeof mountChat==='function')mountChat()}
-const opponents=['Efe Diker','Mehmet Kulaç','Efdal Karaca'],levels=['Kolay','Orta','Zor']
 let difficulty=1
 function level(i){return i%2?difficulty:1}
 function pressure(i){
@@ -15,7 +17,7 @@ function handOptions(){
  return handCounts.map(n=>'<option'+(n===7?' selected':'')+'>'+n+'</option>').join('')
 }
 function home(){mode='home';const toggle=typeof motionOn==='function'?'<p><label><input type="checkbox" onchange="setMotion(this.checked)" '+(motionOn()?'checked':'')+'> Kart animasyonları</label></p>':'';show('<div class="fan">'+card(23)+card(12)+card(50)+'</div><small>EŞLİ • İHALELİ</small><h1>Yusuf Ziya<br><b>Batağı</b></h1><p>'+btn('Arkadaşlarla oyna','desk()',true)+'</p><small>TEK OYUNCU · EŞİN ECE</small><section><label for="difficulty">Rakip seviyesi</label><br><select id="difficulty">'+opponents.map((name,i)=>'<option value="'+i+'" '+(difficulty===i?'selected':'')+'>'+levels[i]+' · '+name+'</option>').join('')+'</select>'+toggle+(typeof soundButton==='function'?soundButton():'')+'<p>Kaç el oynayalım?</p><select aria-label="El sayısı" id="count">'+handOptions()+'</select>'+btn('Maça başla →','start(+document.getElementById(\'count\').value,+document.getElementById(\'difficulty\').value)',true)+'</section>')}
-function start(n,d=1){if(!handCounts.includes(n))return;if(typeof chatRun!=='undefined')chatRun=0;if(typeof prepareThrows==='function')prepareThrows();difficulty=d;N[3]=opponents[d];total=n;round=0;score=[0,0];deal()}
+function start(n,d=1){if(!handCounts.includes(n))return;if(typeof chatRun!=='undefined')chatRun=0;if(typeof prepareThrows==='function')prepareThrows();difficulty=d;N.splice(0,4,...soloNames(d));total=n;round=0;score=[0,0];deal()}
 const nextSeat=i=>(i+3)%4, firstSeat=index=>(4-index%4)%4
 function deal(){
 if(typeof clearReaction==="function"){clearReaction();botCount=0;lastReaction=0}

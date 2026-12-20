@@ -48,7 +48,7 @@ function exitRoom(){
 }
 function disconnectRoom(){
  clearInterval(pollHandle);session++;room=null;roomKey='';clearTimeout(timer)
- N.splice(0,4,'Sen','Bora','Ece',opponents[difficulty])
+ N.splice(0,4,...soloNames(difficulty))
  home()
 }
 function payload(action,value){return {action,value,code:room.code,key:roomKey,seq:room.seq,round:room.round}}
