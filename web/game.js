@@ -24,7 +24,24 @@ function syncMenuMusic(onHome){
  }
  play()
 }
-function show(html,onHome=false){syncMenuMusic(onHome);app.innerHTML='<header>♠　Yusuf Ziya Batağı '+(onHome?'<button aria-haspopup="dialog" onclick="openSettings()">⚙ Ayarlar</button>':btn('Kurallar','rules.showModal()'))+'</header>'+html;if(typeof mountChat==='function')mountChat()}
+function leaveMatch(){
+ const online=typeof room!=='undefined'&&room
+ const warning=online?'Masadan ayrılmak istiyor musun? Masama dön ile geri gelebilirsin. Sıra sana gelirse diğer oyuncular seni bekler.':'Oyunu terk etmek istiyor musun? Bu maçtaki ilerlemen silinecek.'
+ if(!confirm(warning))return
+ clearTimeout(timer)
+ if(typeof stopDealSound==='function')stopDealSound()
+ if(typeof clearReaction==='function')clearReaction()
+ if(online)disconnectRoom()
+ else home()
+}
+function show(html,onHome=false){
+ syncMenuMusic(onHome)
+ const playing=!onHome&&mode!=='home'&&mode!=='lobby'
+ const left=playing?btn('Oyunu terk et','leaveMatch()'):'<span></span>'
+ const right=onHome?'<button aria-haspopup="dialog" onclick="openSettings()">⚙ Ayarlar</button>':btn('Kurallar','rules.showModal()')
+ app.innerHTML='<header>'+left+'<span>♠　Yusuf Ziya Batağı</span>'+right+'</header>'+html
+ if(typeof mountChat==='function')mountChat()
+}
 let difficulty=1
 function level(i){return i%2?difficulty:1}
 function pressure(i){

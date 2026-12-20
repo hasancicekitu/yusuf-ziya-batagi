@@ -110,8 +110,8 @@ function updateRoom(g){
 }
 function drawRoom(g,prev){
  const me=g.me,rel=i=>(i+4-me)%4,rot=list=>[0,1,2,3].map(j=>list[(me+j)%4])
- const leave=btn(g.phase==='lobby'?'Odadan ayrıl':'Menüye dön','exitRoom()')
- const head='<div class="room-head"><b>'+g.code+'</b>'+leave+'</div>'
+ const leave=btn('Odadan ayrıl','exitRoom()')
+ const head='<div class="room-head"><b>'+g.code+'</b></div>'
  if(g.phase==='lobby'){
   mode='lobby'
   show('<section><small>ÖZEL ODA · '+g.total+' EL</small><h2>'+g.code+'</h2>'+btn('Kodu kopyala','copyRoom()')+'<p>Arkadaşların aynı oyun bağlantısında bu kodla katılabilir.</p>'+[[0,2],[1,3]].map((pair,k)=>'<div class="team"><b>'+('AB'[k])+'</b>'+pair.map(j=>'<span>'+(j+1)+' · '+(g.N[j]||'Boş')+(j===me?' (sen)':'')+'</span>').join('')+'</div>').join('')+'<p>'+g.N.filter(Boolean).length+' / 4 oyuncu</p>'+(me===g.host&&g.N.every(Boolean)?netButton('Maçı başlat','start',0,true):'')+(me!==g.host?'<p>Oda sahibi '+g.N[g.host]+' başlatacak.</p>':'')+'</section>'+leave)
