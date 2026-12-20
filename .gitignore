@@ -1,0 +1,45 @@
+# Generated build, dependencies and test output
+/dist/
+node_modules/
+coverage/
+.nyc_output/
+.cache/
+.tmp/
+*.log
+*.tsbuildinfo
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+.vercel/
+.npmrc
+.netrc
+.git-credentials
+credentials*.json
+*service-account*.json
+secrets/
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+*.token
+
+# Local data and exports
+*.sqlite*
+*.db
+*.db-*
+*.bundle
+*.tar.gz
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
