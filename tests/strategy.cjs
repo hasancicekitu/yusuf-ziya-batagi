@@ -21,12 +21,21 @@ function tests(){
  // Verify the overtrick outcome is rewarded independently of any name.
  eq(rollout(hands,3,3)>rollout(hands,3,38),true)
  const savedBid=bid
- const submitted=[],box={checked:false},confirmButton={},dialog={querySelector:q=>q==='.gold'?confirmButton:{},showModal(){this.open=true},close(){this.open=false}}
- global.document={getElementById:id=>id==='cut-bid'?box:dialog}
- mode='bid';P=0;D=['','','',''];bid=n=>submitted.push(n)
+ const submitted=[],confirmButton={},dialog={querySelector:q=>q==='.gold'?confirmButton:{},showModal(){this.open=true},close(){this.open=false}}
+ global.document={getElementById:id=>id==='confirm-bid'?dialog:null}
+ mode='bid';B=0;P=0;D=['','','',''];bid=n=>submitted.push(n)
  chooseBid(6);eq(dialog.open,true);eq(submitted,[]);dialog.close();eq(submitted,[])
  chooseBid(7);confirmButton.onclick();eq(submitted,[7])
- box.checked=true;chooseBid(8);eq(D[0],'');confirmButton.onclick();eq(D[0],'Çiz');eq(submitted,[7,8])
- delete global.document;bid=savedBid
+ bid=savedBid
+ B=10;out=[false,false,false,false]
+ eq(bidControls().includes('EL ÇİZ'),true)
+ eq(bidControls().includes('chooseBid(10)'),false)
+ chooseBid(11);eq(D[0],'');eq(mode,'bid');confirmButton.onclick()
+ eq([D[0],B,P,mode],['Çiz',11,0,'trump'])
+ delete global.document
+ for(const n of [10,11,12,13]){
+  W=[n,13-n,0,0];round=1;total=7;finish()
+  eq(app.innerHTML.includes('Maçı kazandınız'),n>=11)
+ }
  console.log('strategy ok')
 }

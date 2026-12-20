@@ -126,7 +126,7 @@ function drawRoom(g,prev){
  H=[g.hand,[],[],[]];mode=g.phase;table=g.table.map(x=>({p:rel(x.p),c:x.c}))
  total=g.total;round=g.round;score=me%2?g.score.slice().reverse():g.score.slice()
  let html=head+'<div class="row"><b>Biz '+score[0]+'</b><small>↺ EL '+round+' / '+total+'</small>Rakip '+score[1]+'</div>'
- if(last>=0)html+='<div>İhale · '+N[last]+' <b>'+B+'</b>'+(T>=0?'　Koz '+S[T]:'')+'</div>'
+ if(last>=0)html+='<div>İhale · '+N[last]+' <b>'+(B===11?'EL ÇİZ':B)+'</b>'+(T>=0?'　Koz '+S[T]:'')+'</div>'
  const wait='<p>'+N[P]+' oynuyor…</p>'
  if(mode==='result'){
   const end=g.win!=null

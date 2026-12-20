@@ -89,7 +89,7 @@ function move(g,i,a,v,now){
  }else{
   valid(i===g.P,'Sıra sende değil.')
   if(g.phase==='bid'){
-   valid((a==='bid'||a==='bidCut')&&Number.isInteger(v)&&(v===0||v>=5&&v>g.B&&v<=13))
+   valid(a==='bidCut'?v===11:a==='bid'&&Number.isInteger(v)&&(v===0||v>=5&&v>g.B&&v<=10))
    if(a==='bidCut'){
     valid(!g.D.includes('Çiz'),'El çiz zaten söylendi.')
     g.D[i]='Çiz'
@@ -97,7 +97,7 @@ function move(g,i,a,v,now){
    g.bids.push([i,v])
    if(v){g.B=v;g.last=i}else g.out.push(i)
    if(g.out.length===4){g.last=g.first;g.B=4}
-   if(v===13||g.last>=0&&g.out.length>=3){g.P=g.last;g.phase='trump'}
+   if(v===11||g.last>=0&&g.out.length>=3){g.P=g.last;g.phase='trump'}
    else do{g.P=next(g.P)}while(g.out.includes(g.P))
   }else if(g.phase==='trump'){
    valid(a==='trump'&&seats.includes(v));g.T=v;g.phase='declare';g.D[i]??=''

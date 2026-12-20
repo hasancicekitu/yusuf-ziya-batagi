@@ -115,7 +115,9 @@ function strength(i){
 function offer(i){
  const target=Math.max(5,B+1),partner=last===(i+2)%4
  const margin=level(i)===0?.8:(partner?1.25:.12)-pressure(i)*(level(i)===2?.55:.32)
- return Math.max(...strength(i))>=target+margin?target:0
+ const points=strength(i),suit=points.indexOf(Math.max(...points))
+ if(canDrawLine(H[i],suit))return 11
+ return target<=10&&points[suit]>=target+margin?target:0
 }
 function canDrawLine(hand,suit){
  const count=hand.filter(c=>s(c)===suit).length
@@ -229,14 +231,12 @@ function chooseBot(samples=[0,5,36][level(P)],random=Math.random){
 }
 function bidControls(){
  const min=Math.max(5,B+1)
- const numbers=Array.from({length:14-min},(_,i)=>btn(min+i,'chooseBid('+(min+i)+')')).join('')
- const cut=D.indexOf('Çiz')
- const option=cut<0?'<p><label><input type="checkbox" id="cut-bid"> El çiz</label><br><span class="hint">En az 11 el alamazsan takımın maçı kaybeder.</span></p>':'<p>'+N[cut]+' · El çiz</p>'
- return '<h2>İhale sende</h2>'+option+numbers+btn('Pas','chooseBid(0)',true)
+ const numbers=Array.from({length:11-min},(_,i)=>btn(min+i,'chooseBid('+(min+i)+')')).join('')
+ return '<h2>İhale sende</h2>'+numbers+btn('EL ÇİZ','chooseBid(11)')+btn('Pas','chooseBid(0)',true)
 }
 function chooseBid(n){
- if(mode!=='bid'||P!==0)return
- const cut=!!document.getElementById('cut-bid')?.checked
+ if(mode!=='bid'||P!==0||!Number.isInteger(n)||n>11||(n!==0&&(n<5||n<=B)))return
+ const cut=n===11
  const online=typeof room!=='undefined'&&room
  const submit=()=>{
   if(mode!=='bid'||P!==0)return
@@ -244,31 +244,23 @@ function chooseBid(n){
    if(online.code!==room?.code||online.seq!==room.seq)return
    return sendRoom(cut?'bidCut':'bid',n)
   }
-  if(cut)D[0]='Çiz'
   bid(n)
  }
- if(!n&&!cut)return submit()
+ if(!n)return submit()
  const dialog=document.getElementById('confirm-bid')
- dialog.querySelector('h2').textContent=n?n+' el teklifini onaylıyor musun?':'Pas ve El çiz beyanını onaylıyor musun?'
- dialog.querySelector('p').textContent=cut||D[0]==='Çiz'?'El çiz · Tek başına en az 11 el alamazsan takımın maçı kaybeder.':''
+ dialog.querySelector('h2').textContent=cut?'El Çiz teklifini onaylıyor musun?':n+' el teklifini onaylıyor musun?'
+ dialog.querySelector('p').textContent=cut?'İhale hemen kapanır. Tek başına 11, 12 veya 13 el alırsan takımın maçı kazanır. Daha az alırsan kaybeder.':''
  dialog.querySelector('.gold').onclick=()=>{dialog.close();submit()}
  dialog.showModal()
 }
-function bid(n){if(n){B=n;last=P}else out[P]=true
+function bid(n){if(n===11)D[P]='Çiz';if(n){B=n;last=P}else out[P]=true
 tip=N[P]+' · '+(n||'Pas')
 P=nextSeat(P);auction()}
 function auction(){
 if(out.every(Boolean)){last=firstSeat(round-1);B=4}
-if(B===13||out.every((v,i)=>v||i===last)){P=last;mode='trump';if(P){let a=strength(P);trump(a.indexOf(Math.max(...a)))}else render();return}
+if(B===11||out.every((v,i)=>v||i===last)){P=last;mode='trump';if(P){let a=strength(P);trump(a.indexOf(Math.max(...a)))}else render();return}
 while(out[P])P=nextSeat(P)
-if(P){
- const n=offer(P)
- if(n&&!D.includes('Çiz')){
-  const points=strength(P),suit=points.indexOf(Math.max(...points))
-  if(canDrawLine(H[P],suit))D[P]='Çiz'
- }
- bid(n)
-}
+if(P)bid(offer(P))
 else render()}
 function trump(t){T=t;mode='declare';for(let i=1;i<4;i++){
 if(!D[i])D[i]=declaration(i)}
@@ -307,7 +299,7 @@ function bar(){return '<div class="row"><b>Biz '+score[0]+'</b><small>'+levels[d
 function tableSeats(){return '<div class="felt">'+N.map((n,i)=>'<div class="seat '+(i==P?'active':'')+'" style="left:'+ [50,12,50,88][i]+'%;top:'+ [93,50,7,50][i]+'%">'+(i===3?n.replace(' ','<br>'):n)+' <b>'+W[i]+'</b>'+(D[i]?'<br>'+D[i]:'')+'</div>').join('')}
 function render(){
 let html=bar(),x='',playing=['play','won'].includes(mode)
-if(last>=0)html+='<div>İhale · '+N[last]+(B===4?' (zorunlu)':'')+' <b>'+B+'</b>　'+(T<0?'':'Koz <b>'+S[T]+'</b>')+'</div>'
+if(last>=0)html+='<div>İhale · '+N[last]+(B===4?' (zorunlu)':'')+' <b>'+(B===11?'EL ÇİZ':B)+'</b>　'+(T<0?'':'Koz <b>'+S[T]+'</b>')+'</div>'
 if(playing){
 html+=tableSeats()+table.map(({p,c})=>'<div class="played" style="left:'+ [50,33,50,67][p]+'%;top:'+ [65,50,35,50][p]+'%">'+card(c)+'</div>').join('')+'</div>'
 html+='<div class="turn-note">'+(mode=='won'?btn(N[P]+' aldı · Devam →','next()'):quad?'Dörtlü açılış · '+(P?'Kartlar oynanıyor':'Sıra sende'):P?N[P]+' oynuyor…':'Sıra sende')+'</div>'
@@ -338,5 +330,5 @@ function finish(){
 mode='result';let c=D.indexOf('Çiz'),end=c>=0||round==total,log='',win
 if(c>=0){win=(c+(W[c]>=11?0:1))%2;log=N[c]+' · El çiz · '+W[c]+' / 11'}
 else{let a=tally();score=score.map((v,i)=>v+a.add[i]);log=a.log;win=score[0]==score[1]?2:score[0]>score[1]?0:1}
-show(bar()+'<h2>'+(end?['Maçı kazandınız','Rakip kazandı','Berabere'][win]:'El sonucu')+'</h2><p>İhale · '+N[last]+' '+B+' '+S[T]+'</p>'+N.map((n,i)=>n+' '+W[i]).join(' · ')+'<section>'+log+'</section>'+(end?btn('Yeni maç','home()',true):btn('Sonraki el →','deal()',true)))}
+show(bar()+'<h2>'+(end?['Maçı kazandınız','Rakip kazandı','Berabere'][win]:'El sonucu')+'</h2><p>İhale · '+N[last]+' '+(B===11?'EL ÇİZ':B)+' '+S[T]+'</p>'+N.map((n,i)=>n+' '+W[i]).join(' · ')+'<section>'+log+'</section>'+(end?btn('Yeni maç','home()',true):btn('Sonraki el →','deal()',true)))}
 home()
