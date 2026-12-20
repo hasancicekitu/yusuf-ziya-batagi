@@ -141,14 +141,16 @@ function drawRoom(g,prev){
   html+='<div class="turn-note">'+(mode==='won'?N[P]+' aldı':P?N[P]+' oynuyor…':'Sıra sende')+'</div>'
  }else{
   html+='<section><small>EŞİN · '+N[2]+'</small>'
+  if(D.includes('Çiz')&&(mode==='trump'||mode==='bid'&&P))html+='<p>'+N[D.indexOf('Çiz')]+' · El çiz</p>'
   if(mode==='bid'){
    html+='<p>'+g.bids.slice(-4).map(([i,n])=>N[rel(i)]+' '+(n||'pas')).join(' · ')+'</p>'
-   html+=P?wait:'<h2>İhale sende</h2>'+Array.from({length:14-Math.max(5,B+1)},(_,i)=>i+Math.max(5,B+1)).map(n=>netButton(n,'bid',n)).join('')+netButton('Pas','bid',0,true)
+   html+=P?wait:bidControls()
   }
   if(mode==='trump')html+=P?wait:'<h2>Kozunu seç</h2>'+Array.from(S,(s,i)=>netButton(s,'trump',i)).join('')
   if(mode==='declare'){
-   html+='<p>'+D.filter(d=>d!==null).length+' / 4 beyan · '+D.map((d,i)=>d?N[i]+' '+d:'').filter(Boolean).join(' · ')+'</p>'
-   html+=D[0]!==null?'Diğer oyuncular bekleniyor…':netButton('Normal','declare','',true)+(last?netButton('El almaz','declare','Almaz'):'')+(D.includes('Çiz')?'':netButton('El çiz','declare','Çiz'))
+   html+='<p>'+D.map((d,i)=>d?N[i]+' · '+d:'').filter(Boolean).join(' · ')+'</p>'
+   html+=D[0]!==null?'Diğer oyuncular bekleniyor…':'<h2>El almaz mı?</h2>'+netButton('Normal','declare','',true)+netButton('El almaz','declare','Almaz')
+
   }
   if(mode==='four')html+=P?wait:netButton('A K Q J aç','four',1,true)+netButton('Normal başla','four',0)
   html+='</section>'

@@ -82,9 +82,8 @@ function move(g,i,a,v,now){
    deal(g)
   }
  }else if(g.phase==='declare'){
-  valid(a==='declare'&&g.D[i]===null&&['','Almaz','Çiz'].includes(v))
+  valid(a==='declare'&&g.D[i]===null&&['','Almaz'].includes(v))
   valid(v!=='Almaz'||i!==g.last)
-  valid(v!=='Çiz'||!g.D.includes('Çiz'),'El çiz zaten söylendi.')
   g.D[i]=v
   if(!g.D.includes(null)){
    g.phase=[9,10,11,12].every(x=>g.H[g.last].includes(g.T*13+x))?'four':'play'
@@ -92,14 +91,18 @@ function move(g,i,a,v,now){
  }else{
   valid(i===g.P,'Sıra sende değil.')
   if(g.phase==='bid'){
-   valid(a==='bid'&&Number.isInteger(v)&&(v===0||v>=5&&v>g.B&&v<=13))
+   valid((a==='bid'||a==='bidCut')&&Number.isInteger(v)&&(v===0||v>=5&&v>g.B&&v<=13))
+   if(a==='bidCut'){
+    valid(!g.D.includes('Çiz'),'El çiz zaten söylendi.')
+    g.D[i]='Çiz'
+   }
    g.bids.push([i,v])
    if(v){g.B=v;g.last=i}else g.out.push(i)
    if(g.out.length===4){g.last=g.first;g.B=4}
    if(v===13||g.last>=0&&g.out.length>=3){g.P=g.last;g.phase='trump'}
    else do{g.P=next(g.P)}while(g.out.includes(g.P))
   }else if(g.phase==='trump'){
-   valid(a==='trump'&&seats.includes(v));g.T=v;g.phase='declare'
+   valid(a==='trump'&&seats.includes(v));g.T=v;g.phase='declare';g.D[i]??=''
   }else if(g.phase==='four'){
    valid(a==='four'&&[0,1].includes(v));g.phase='play'
    if(v){g.quad=4;g.broken=true;play(g,g.T*13+12,now)}

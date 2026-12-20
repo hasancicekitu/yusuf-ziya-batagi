@@ -15,5 +15,13 @@ function tests(){
  // Cashing the ace lets the bidder discard the dangerous spade.
  // Verify the overtrick outcome is rewarded independently of any name.
  eq(rollout(hands,3,3)>rollout(hands,3,38),true)
+ const savedBid=bid
+ const submitted=[],box={checked:false},confirmButton={},dialog={querySelector:q=>q==='.gold'?confirmButton:{},showModal(){this.open=true},close(){this.open=false}}
+ global.document={getElementById:id=>id==='cut-bid'?box:dialog}
+ mode='bid';P=0;D=['','','',''];bid=n=>submitted.push(n)
+ chooseBid(6);eq(dialog.open,true);eq(submitted,[]);dialog.close();eq(submitted,[])
+ chooseBid(7);confirmButton.onclick();eq(submitted,[7])
+ box.checked=true;chooseBid(8);eq(D[0],'');confirmButton.onclick();eq(D[0],'Çiz');eq(submitted,[7,8])
+ delete global.document;bid=savedBid
  console.log('strategy ok')
 }
