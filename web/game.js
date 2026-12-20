@@ -24,7 +24,7 @@ function syncMenuMusic(onHome){
  }
  play()
 }
-function show(html,onHome=false){syncMenuMusic(onHome);app.innerHTML='<header>♠　Yusuf Ziya Batağı '+btn('Kurallar','rules.showModal()')+'</header>'+html;if(typeof mountChat==='function')mountChat()}
+function show(html,onHome=false){syncMenuMusic(onHome);app.innerHTML='<header>♠　Yusuf Ziya Batağı '+(onHome?'<button aria-haspopup="dialog" onclick="openSettings()">⚙ Ayarlar</button>':btn('Kurallar','rules.showModal()'))+'</header>'+html;if(typeof mountChat==='function')mountChat()}
 let difficulty=1
 function level(i){return i%2?difficulty:1}
 function pressure(i){
@@ -35,7 +35,20 @@ const handCounts=[3,5,7,9,11,13]
 function handOptions(){
  return handCounts.map(n=>'<option'+(n===7?' selected':'')+'>'+n+'</option>').join('')
 }
-function home(){mode='home';const toggle=typeof motionOn==='function'?'<p><label><input type="checkbox" onchange="setMotion(this.checked)" '+(motionOn()?'checked':'')+'> Kart animasyonları</label></p>':'';show('<div class="fan">'+card(23)+card(12)+card(50)+'</div><small>EŞLİ • İHALELİ</small><h1>Yusuf Ziya<br><b>Batağı</b></h1><p>'+btn('Arkadaşlarla oyna','desk()',true)+'</p><small>TEK OYUNCU</small><section><label for="difficulty">Rakip seviyesi</label><br><select id="difficulty">'+opponents.map((name,i)=>'<option value="'+i+'" '+(difficulty===i?'selected':'')+'>'+levels[i]+' · '+name+'</option>').join('')+'</select>'+toggle+(typeof soundButton==='function'?soundButton():'')+(typeof musicButton==='function'?musicButton():'')+'<p>Kaç el oynayalım?</p><select aria-label="El sayısı" id="count">'+handOptions()+'</select>'+btn('Maça başla →','start(+document.getElementById(\'count\').value,+document.getElementById(\'difficulty\').value)',true)+'</section>',true)}
+function openSettings(){
+ const panel=document.getElementById('menu-settings')
+ const on=motionOn()
+ panel.querySelector('.preferences').innerHTML=soundButton()+
+  '<button aria-pressed="'+on+'" onclick="toggleAnimation(this)">Kart animasyonları · '+(on?'Açık':'Kapalı')+'</button>'+musicButton()
+ panel.showModal()
+}
+function toggleAnimation(button){
+ setMotion(!motionOn())
+ const on=motionOn()
+ button.setAttribute('aria-pressed',String(on))
+ button.textContent='Kart animasyonları · '+(on?'Açık':'Kapalı')
+}
+function home(){mode='home';show('<div class="fan">'+card(23)+card(12)+card(50)+'</div><small>EŞLİ • İHALELİ</small><h1>Yusuf Ziya<br><b>Batağı</b></h1><p>'+btn('Arkadaşlarla oyna','desk()',true)+'</p><small>TEK OYUNCU</small><section><label for="difficulty">Rakip seviyesi</label><br><select id="difficulty">'+opponents.map((name,i)=>'<option value="'+i+'" '+(difficulty===i?'selected':'')+'>'+levels[i]+' · '+name+'</option>').join('')+'</select><p>Kaç el oynayalım?</p><select aria-label="El sayısı" id="count">'+handOptions()+'</select>'+btn('Maça başla →','start(+document.getElementById(\'count\').value,+document.getElementById(\'difficulty\').value)',true)+'</section>',true)}
 function start(n,d=1){if(!handCounts.includes(n))return;if(typeof chatRun!=='undefined')chatRun=0;if(typeof prepareThrows==='function')prepareThrows();difficulty=d;N.splice(0,4,...soloNames(d));total=n;round=0;score=[0,0];deal()}
 const nextSeat=i=>(i+3)%4, firstSeat=index=>(4-index%4)%4
 function deal(){
