@@ -2,22 +2,44 @@
 function menuWav(){
  const rate=22050, length=rate*40, mix=new Float32Array(length)
  const cache=new Map(), tau=2*Math.PI, sin=Math.sin
+ // Plucked string modes, with faster damping on the upper partials.
+ function guitar(sample,f,lead){
+  const position=lead?.19:.27
+  function mode(hz,amp,decay){
+   const r=Math.exp(-decay/rate), w=tau*hz/rate
+   const a=2*r*Math.cos(w), b=r*r
+   let prev=0, cur=amp*sin(w)
+   for(let i=0;i<sample.length;i++){
+    sample[i]+=cur
+    const next=a*cur-b*prev
+    prev=cur;cur=next
+   }
+  }
+  for(let h=1;h<=16&&h*f<8500;h++){
+   const hz=f*h*Math.sqrt(1+.000024*(h*h-1))
+   const weight=sin(Math.PI*h*position)/(sin(Math.PI*position)*h**1.16)
+   mode(hz,weight*.88,(lead?3.2:5.8)+.46*h+.21*h*h)
+  }
+  // Short soundboard resonances and the pick brushing the string.
+  mode(105,.14,30);mode(202,.22,26);mode(396,.12,42)
+  let last=0
+  for(let i=0;i<sample.length;i++){
+   const noise=Math.random()*2-1
+   sample[i]=(sample[i]+.22*(noise-last)*Math.exp(-i/105))*Math.min(1,i/15,(sample.length-i)/550)
+   last=noise
+  }
+ }
  function hit(step,kind,note,level){
   const key=kind+note
   if(!cache.has(key)){
    const f=440*2**((note-69)/12)
    const sample=new Float32Array(Math.floor(rate*({bass:.56,pick:1.25,chord:.74,dum:.35,tak:.16,hat:.09}[kind])))
    let prev=0
-   for(let i=0;i<sample.length;i++){
+   if(kind==='pick'||kind==='chord')guitar(sample,f,kind==='pick')
+   else for(let i=0;i<sample.length;i++){
     const t=i/rate, a=tau*f*t, noise=Math.random()*2-1
     let v
     switch(kind){
-     case 'pick':{
-      const p=a+.18*sin(31*t)-.32*Math.exp(-130*t)
-      v=(.65*sin(p)+.35*sin(p*1.004)+Math.exp(-6*t)*(.46*sin(2*p)+.28*sin(3.005*p)+.14*sin(5*p)))*Math.exp(-3.7*t)
-      break
-     }
-     case 'chord':v=(sin(a)+.32*sin(2*a)+.22*sin(3*a))*Math.exp(-7*t);break
      case 'bass':v=(sin(a)+.34*sin(2*a))*Math.exp(-3*t);break
      case 'dum':v=sin(tau*69*t-7*Math.exp(-53*t))*Math.exp(-13*t);break
      case 'tak':v=(sin(tau*371*t)+.52*sin(tau*526*t)+noise*.52)*Math.exp(-32*t);break
