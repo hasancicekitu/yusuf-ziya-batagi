@@ -161,6 +161,7 @@ async function api(req,db){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url)
+ if(url.pathname==='/api/player')return playerApi(req,env.DB)
  if(url.pathname==='/api/table'&&req.method==='POST'){
   if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>3000)return reply({},400)
   try{return await api(req,env.DB)}catch(e){

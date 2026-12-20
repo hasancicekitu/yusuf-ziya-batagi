@@ -8,8 +8,9 @@ function extract(start,end){
  return src.slice(a,b)
 }
 const shared=extract('function winner(','function turnTimer(')+extract('function tally(','function finish(')
+const auth=fs.readFileSync('accounts.mjs','utf8').replaceAll('export async function','async function')+'\n'+fs.readFileSync('google.mjs','utf8')
 const worker=fs.readFileSync('worker.js','utf8').replace('// SHARED RULES',shared).replace('// SHARED DEAL',extract('function dealHands()','function deal()'))
 fs.mkdirSync('dist/server',{recursive:true})
 fs.mkdirSync('dist/.openai',{recursive:true})
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
-fs.writeFileSync('dist/server/index.js','const files='+JSON.stringify(assets)+';\n'+worker)
+fs.writeFileSync('dist/server/index.js','const files='+JSON.stringify(assets)+';\n'+auth+'\n'+worker)

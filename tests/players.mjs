@@ -56,5 +56,37 @@ const other=await registerPlayer(DB,apple,'Ece')
 assert.notEqual(p.id,other.id)
 db.prepare('DELETE FROM accounts WHERE id=?').run(p.id)
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM player_handles').get().n,1)
-db.close()
 console.log('Player schema and verified identity mapping OK')
+
+// Exercise the built worker with an ephemeral fixture key, never a real user's data.
+const worker=(await import('../dist/server/index.js')).default
+const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify'])
+const key={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'fixture',use:'sig'}
+const realFetch=globalThis.fetch
+globalThis.fetch=async()=>Response.json({keys:[key]})
+const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64url')
+async function proof(extra={}){
+ const now=Math.floor(Date.now()/1000)
+ const body=encode({kid:key.kid,alg:'RS256'})+'.'+encode({
+  aud:'173354357700-pg6sta0cms32h607lubllat7cri4nl2k.apps.googleusercontent.com',
+  iss:google.issuer,sub:'fixture',iat:now,exp:now+600,...extra})
+ const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,Buffer.from(body))
+ return body+'.'+Buffer.from(sig).toString('base64url')
+}
+async function api(credential,name,origin='https://test'){
+ return worker.fetch(new Request('https://test/api/player',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({credential,name})}),{DB})
+}
+const token=await proof()
+assert.equal((await api(token,null,'https://elsewhere')).status,403)
+for(const bad of [await proof({aud:'other'}),await proof({exp:1}),await proof({iss:'other'}),token.slice(0,-8)+'AAAAAAAA','invalid']){
+ assert.equal((await api(bad,'Bad')).status,401)
+}
+assert.equal((await (await api(token)).json()).player,null)
+const created=await (await api(token,'Hasan')).json()
+assert.equal(created.player.display_name,'Hasan')
+assert(!('id' in created.player))
+assert.deepEqual(await (await api(token)).json(),created)
+assert.equal((await api(await proof({sub:'other'}),'hasan')).status,409)
+globalThis.fetch=realFetch
+db.close()
+console.log('Google credential fixture OK')

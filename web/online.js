@@ -37,7 +37,9 @@ function saveGuest(){
 function desk(){
  const prev=remember('lastroom')
  show('<h2>Arkadaşlarla oyna</h2><p>Dört oyuncu · İki takım<br><span class="hint">1 ve 3 eş, 2 ve 4 eş. Her oyuncu kendi cihazından katılır.</span></p><section><label>Oyuncu adı<br><input id="nick" maxlength="14" placeholder="Adın" autocomplete="nickname"></label><hr><label>El sayısı <select id="rounds">'+handOptions()+'</select></label><br>'+btn('Oda kur',"enterRoom('create')",true)+'<hr><label>Oda kodu<br><input id="join-code" maxlength="8" placeholder="8 karakter" autocapitalize="characters"></label><br><label>Koltuk <select id="chair"><option value="">İlk boş koltuk</option><option value="0">1 · A takımı</option><option value="1">2 · B takımı</option><option value="2">3 · A takımı</option><option value="3">4 · B takımı</option></select></label><br>'+btn('Katıl',"enterRoom('join')")+'</section>'+(prev?btn('Masama dön',"enterRoom('poll')",true):'')+btn('Geri','home()'))
- document.getElementById('nick').value=remember('nick')
+ const player=typeof currentPlayer!=='undefined'&&currentPlayer
+ document.getElementById('nick').value=player?player.display_name:remember('nick')
+ document.getElementById('nick').readOnly=!!player
  document.getElementById('join-code').value=prev
 }
 async function requestRoom(data){
@@ -57,7 +59,7 @@ async function enterRoom(action){
  prepareThrows()
  try{
   const g=await requestRoom({action,name,code,key,seat:seat===''?null:+seat,value:+document.getElementById('rounds').value})
-  remember('key-'+g.code,key);remember('lastroom',g.code);if(action!=='poll')remember('nick',g.N[g.me])
+  remember('key-'+g.code,key);remember('lastroom',g.code);if(action!=='poll'&&!currentPlayer)remember('nick',g.N[g.me])
   if(id!==session||!document.getElementById('nick'))return
   roomKey=key;collectingSeq=-1
   updateRoom(g)
