@@ -5,7 +5,26 @@ const N=soloNames(1),S='♠♥♣♦',R='2 3 4 5 6 7 8 9 10 J Q K A'.split(' '),
 let total,round,score,H,W,D,T,B,P,out,table,broken,mode,quad,tip,last,timer
 const btn=(label,action,g=false)=>'<button class="'+(g?'gold':'')+'" onclick="'+action+'">'+label+'</button>'
 function card(c,play=false){return '<button class="card '+(s(c)%2?'red':'')+'" '+(play?'onclick="put('+c+')"':mode==='play'&&H[0].includes(c)?'disabled':'tabindex="-1"')+'>'+R[r(c)]+'<i>'+S[s(c)]+'</i></button>'}
-function show(html){app.innerHTML='<header>♠　Yusuf Ziya Batağı '+btn('Kurallar','rules.showModal()')+'</header>'+html;if(typeof mountChat==='function')mountChat()}
+function syncMenuMusic(onHome){
+ if(typeof document==='undefined')return
+ const track=document.getElementById('menu-music')
+ if(!track)return
+ const play=()=>{if(!document.hidden&&track.paused)track.play().catch(()=>{})}
+ const visibility=()=>document.hidden?track.pause():play()
+ syncMenuMusic.cleanup?.()
+ if(!onHome||!menuEnabled){track.pause();track.currentTime=0;return}
+ if(!track.src)track.src=URL.createObjectURL(new Blob([menuWav()],{type:'audio/wav'}))
+ track.loop=true
+ track.volume=0.28
+ document.addEventListener('visibilitychange',visibility)
+ document.addEventListener('click',play,{capture:true})
+ syncMenuMusic.cleanup=()=>{
+  document.removeEventListener('visibilitychange',visibility)
+  document.removeEventListener('click',play,{capture:true})
+ }
+ play()
+}
+function show(html,onHome=false){syncMenuMusic(onHome);app.innerHTML='<header>♠　Yusuf Ziya Batağı '+btn('Kurallar','rules.showModal()')+'</header>'+html;if(typeof mountChat==='function')mountChat()}
 let difficulty=1
 function level(i){return i%2?difficulty:1}
 function pressure(i){
@@ -16,7 +35,7 @@ const handCounts=[3,5,7,9,11,13]
 function handOptions(){
  return handCounts.map(n=>'<option'+(n===7?' selected':'')+'>'+n+'</option>').join('')
 }
-function home(){mode='home';const toggle=typeof motionOn==='function'?'<p><label><input type="checkbox" onchange="setMotion(this.checked)" '+(motionOn()?'checked':'')+'> Kart animasyonları</label></p>':'';show('<div class="fan">'+card(23)+card(12)+card(50)+'</div><small>EŞLİ • İHALELİ</small><h1>Yusuf Ziya<br><b>Batağı</b></h1><p>'+btn('Arkadaşlarla oyna','desk()',true)+'</p><small>TEK OYUNCU</small><section><label for="difficulty">Rakip seviyesi</label><br><select id="difficulty">'+opponents.map((name,i)=>'<option value="'+i+'" '+(difficulty===i?'selected':'')+'>'+levels[i]+' · '+name+'</option>').join('')+'</select>'+toggle+(typeof soundButton==='function'?soundButton():'')+'<p>Kaç el oynayalım?</p><select aria-label="El sayısı" id="count">'+handOptions()+'</select>'+btn('Maça başla →','start(+document.getElementById(\'count\').value,+document.getElementById(\'difficulty\').value)',true)+'</section>')}
+function home(){mode='home';const toggle=typeof motionOn==='function'?'<p><label><input type="checkbox" onchange="setMotion(this.checked)" '+(motionOn()?'checked':'')+'> Kart animasyonları</label></p>':'';show('<div class="fan">'+card(23)+card(12)+card(50)+'</div><small>EŞLİ • İHALELİ</small><h1>Yusuf Ziya<br><b>Batağı</b></h1><p>'+btn('Arkadaşlarla oyna','desk()',true)+'</p><small>TEK OYUNCU</small><section><label for="difficulty">Rakip seviyesi</label><br><select id="difficulty">'+opponents.map((name,i)=>'<option value="'+i+'" '+(difficulty===i?'selected':'')+'>'+levels[i]+' · '+name+'</option>').join('')+'</select>'+toggle+(typeof soundButton==='function'?soundButton():'')+(typeof musicButton==='function'?musicButton():'')+'<p>Kaç el oynayalım?</p><select aria-label="El sayısı" id="count">'+handOptions()+'</select>'+btn('Maça başla →','start(+document.getElementById(\'count\').value,+document.getElementById(\'difficulty\').value)',true)+'</section>',true)}
 function start(n,d=1){if(!handCounts.includes(n))return;if(typeof chatRun!=='undefined')chatRun=0;if(typeof prepareThrows==='function')prepareThrows();difficulty=d;N.splice(0,4,...soloNames(d));total=n;round=0;score=[0,0];deal()}
 const nextSeat=i=>(i+3)%4, firstSeat=index=>(4-index%4)%4
 function deal(){
