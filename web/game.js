@@ -1,6 +1,6 @@
 const partners=['Ozan','Tuna','Talha']
 const opponents=['Efe Diker','Mehmet Kulaç','Efdal Karaca'],levels=['Kolay','Orta','Zor']
-function soloNames(d){return ['Sen',partners[d],'Ece',opponents[d]]}
+function soloNames(d){return ['Sen',partners[d],'Utku',opponents[d]]}
 const N=soloNames(1),S='♠♥♣♦',R='2 3 4 5 6 7 8 9 10 J Q K A'.split(' '),s=c=>Math.floor(c/13),r=c=>c%13
 let total,round,score,H,W,D,T,B,P,out,table,broken,mode,quad,tip,last,timer
 const btn=(label,action,g=false)=>'<button class="'+(g?'gold':'')+'" onclick="'+action+'">'+label+'</button>'

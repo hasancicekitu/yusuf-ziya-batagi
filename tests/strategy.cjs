@@ -7,7 +7,7 @@ function tests(){
   eq(new Set(hands.flat()).size,52)
  }
  for(let d=0;d<3;d++){
- start(7,d);eq(N,['Sen',['Ozan','Tuna','Talha'][d],'Ece',['Efe Diker','Mehmet Kulaç','Efdal Karaca'][d]]);eq(N.map((_,i)=>level(i)),[1,d,1,d])
+ start(7,d);eq(N,['Sen',['Ozan','Tuna','Talha'][d],'Utku',['Efe Diker','Mehmet Kulaç','Efdal Karaca'][d]]);eq(N.map((_,i)=>level(i)),[1,d,1,d])
  }
  score=[100,0];round=7;eq(pressure(3)>.9,true);eq(pressure(2)<-.9,true)
  T=1;P=3;historyPlays=[{p:1,c:5},{p:0,c:11},{p:3,c:10},{p:2,c:3}]
